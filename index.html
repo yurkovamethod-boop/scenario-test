@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Какой сценарий управляет твоей жизнью?</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ivory: #f7f3ec;
+    --warm-white: #faf8f4;
+    --stone: #e8e0d4;
+    --terracotta: #b5614a;
+    --terracotta-light: #c97a62;
+    --gold: #c4973a;
+    --olive: #6b7c5a;
+    --text-dark: #2c2420;
+    --text-mid: #5a4e46;
+    --text-light: #8a7d74;
+    --border: #ddd5c8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--ivory);
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── INTRO ── */
+  #intro {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    text-align: center;
+    background: var(--warm-white);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #intro::before {
+    content: '';
+    position: absolute;
+    top: -120px; left: -120px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(196,151,58,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  #intro::after {
+    content: '';
+    position: absolute;
+    bottom: -100px; right: -100px;
+    width: 350px; height: 350px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(181,97,74,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .intro-tag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 28px;
+  }
+
+  .intro-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(34px, 5.5vw, 56px);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--text-dark);
+    margin-bottom: 12px;
+  }
+
+  .intro-title em {
+    font-style: italic;
+    color: var(--terracotta);
+  }
+
+  .intro-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(15px, 2.2vw, 19px);
+    font-weight: 300;
+    color: var(--text-mid);
+    font-style: italic;
+    margin-bottom: 36px;
+  }
+
+  .intro-divider {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 0 auto 36px;
+  }
+
+  .intro-desc {
+    max-width: 500px;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--text-mid);
+    margin-bottom: 48px;
+  }
+
+  .intro-scale {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .scale-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .scale-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    color: var(--text-mid);
+    background: var(--warm-white);
+  }
+
+  .scale-label {
+    font-size: 10px;
+    color: var(--text-light);
+    text-align: center;
+    max-width: 70px;
+    line-height: 1.3;
+  }
+
+  .scale-arrow {
+    color: var(--border);
+    font-size: 18px;
+    margin-top: -16px;
+  }
+
+  .btn-start {
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--warm-white);
+    background: var(--terracotta);
+    border: none;
+    padding: 18px 48px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-start:hover {
+    background: var(--terracotta-light);
+    transform: translateY(-1px);
+  }
+
+  /* ── QUIZ ── */
+  .quiz-header {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .quiz-header-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .quiz-title-small {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--text-dark);
+    white-space: nowrap;
+  }
+
+  .progress-wrap { flex: 1; max-width: 280px; }
+
+  .progress-text {
+    font-size: 11px;
+    color: var(--text-light);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+    text-align: right;
+  }
+
+  .progress-bar {
+    height: 2px;
+    background: var(--stone);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--terracotta);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .quiz-body {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  .question-block {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .question-block.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 16px;
+  }
+
+  .q-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text-dark);
+    margin-bottom: 40px;
+    max-width: 600px;
+  }
+
+  .scale-options {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .scale-opt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 52px;
+  }
+
+  .scale-opt input { display: none; }
+
+  .scale-circle {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--text-mid);
+    background: var(--warm-white);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .scale-opt:hover .scale-circle {
+    border-color: var(--terracotta);
+    color: var(--terracotta);
+    background: rgba(181,97,74,0.05);
+  }
+
+  .scale-opt input:checked + .scale-circle {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: #fff;
+  }
+
+  .scale-opt-label {
+    font-size: 10px;
+    color: var(--text-light);
+    text-align: center;
+    line-height: 1.3;
+    max-width: 72px;
+  }
+
+  .quiz-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .btn-prev {
+    font-family: 'Jost', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    background: none;
+    border: 1px solid var(--border);
+    padding: 14px 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-prev:hover { color: var(--text-mid); border-color: var(--text-mid); }
+  .btn-prev:disabled { opacity: 0.3; cursor: default; }
+
+  .btn-next {
+    font-family: 'Jost', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--warm-white);
+    background: var(--terracotta);
+    border: none;
+    padding: 14px 36px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: auto;
+  }
+
+  .btn-next:hover { background: var(--terracotta-light); }
+  .btn-next:disabled { background: var(--stone); color: var(--text-light); cursor: default; }
+
+  /* ── RESULTS ── */
+  #results {
+    min-height: 100vh;
+    background: var(--warm-white);
+    padding: 60px 24px 80px;
+  }
+
+  .results-inner {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .results-tag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .results-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 4.5vw, 46px);
+    font-weight: 300;
+    text-align: center;
+    line-height: 1.2;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+  }
+
+  .results-scenario {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2.2vw, 20px);
+    font-style: italic;
+    font-weight: 300;
+    text-align: center;
+    color: var(--terracotta);
+    margin-bottom: 48px;
+  }
+
+  .meander {
+    text-align: center;
+    color: var(--border);
+    font-size: 18px;
+    letter-spacing: 0.3em;
+    margin: 32px 0;
+  }
+
+  .result-card {
+    background: var(--ivory);
+    border: 1px solid var(--border);
+    padding: 40px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: var(--terracotta);
+  }
+
+  .result-desc {
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.9;
+    color: var(--text-mid);
+    margin-bottom: 28px;
+  }
+
+  .result-cta {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--text-dark);
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .result-cta strong {
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .btn-restart {
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin: 32px auto 0;
+    display: block;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 600px) {
+    .quiz-header-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .progress-wrap { max-width: 100%; width: 100%; }
+    .scale-options { gap: 8px; }
+    .scale-circle { width: 42px; height: 42px; font-size: 16px; }
+    .result-card { padding: 28px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── INTRO ── -->
+<div id="intro" class="screen active">
+  <p class="intro-tag">«Богиня внутри: практический курс по архетипам» · По книге Джин Болен</p>
+
+  <h1 class="intro-title">
+    Какой сценарий<br><em>управляет твоей жизнью?</em>
+  </h1>
+  <p class="intro-subtitle">Мини-диагностика по архетипам</p>
+
+  <div class="intro-divider"></div>
+
+  <p class="intro-desc">
+    14 утверждений — оцени каждое по шкале от 1 до 5. Отвечай первое, что приходит в голову. Результат покажет, какой внутренний сценарий повторяется в твоей жизни — и какой архетип за ним стоит.
+  </p>
+
+  <div class="intro-scale">
+    <div class="scale-item">
+      <div class="scale-num">1</div>
+      <div class="scale-label">Совсем не про меня</div>
+    </div>
+    <div class="scale-arrow">→</div>
+    <div class="scale-item">
+      <div class="scale-num">2</div>
+      <div class="scale-label">Скорее не про меня</div>
+    </div>
+    <div class="scale-arrow">→</div>
+    <div class="scale-item">
+      <div class="scale-num">3</div>
+      <div class="scale-label">Частично про меня</div>
+    </div>
+    <div class="scale-arrow">→</div>
+    <div class="scale-item">
+      <div class="scale-num">4</div>
+      <div class="scale-label">Скорее про меня</div>
+    </div>
+    <div class="scale-arrow">→</div>
+    <div class="scale-item">
+      <div class="scale-num">5</div>
+      <div class="scale-label">Полностью про меня</div>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="startQuiz()">Начать</button>
+</div>
+
+<!-- ── QUIZ ── -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-header-inner">
+      <div class="quiz-title-small">Богиня внутри</div>
+      <div class="progress-wrap">
+        <div class="progress-text" id="progress-text">Вопрос 1 из 14</div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz-body">
+    <div id="questions-container"></div>
+    <div class="quiz-nav">
+      <button class="btn-prev" id="btn-prev" onclick="prevQ()" disabled>← Назад</button>
+      <button class="btn-next" id="btn-next" onclick="nextQ()" disabled>Далее →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── RESULTS ── -->
+<div id="results" class="screen">
+  <div class="results-inner">
+    <p class="results-tag">Твой сценарий</p>
+    <h2 class="results-title" id="res-goddess"></h2>
+    <p class="results-scenario" id="res-scenario"></p>
+    <div class="meander">⌇⌇⌇⌇⌇⌇⌇⌇⌇⌇</div>
+    <div class="result-card">
+      <p class="result-desc" id="res-desc"></p>
+      <p class="result-cta" id="res-cta"></p>
+    </div>
+    <button class="btn-restart" onclick="restart()">Пройти тест заново</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  { id: 'A1',   goddess: 'A',   text: 'Когда отношения становятся по-настоящему близкими, я замечаю в себе желание отдалиться или найти причину уйти.' },
+  { id: 'Af1',  goddess: 'Af',  text: 'Я замечаю, что решаю чужие проблемы быстрее и охотнее, чем признаю собственные.' },
+  { id: 'G1',   goddess: 'G',   text: 'То, что я делаю — дома, в работе, в отношениях — часто воспринимается как само собой разумеющееся.' },
+  { id: 'Ge1',  goddess: 'Ge',  text: 'Я остаюсь в отношениях или ситуациях дольше, чем стоило бы — потому что уход кажется поражением.' },
+  { id: 'D1',   goddess: 'D',   text: 'Я отдаю заботу, время и силы — и потом не понимаю, почему внутри пусто, хотя делала всё правильно.' },
+  { id: 'P1',   goddess: 'P',   text: 'В важных ситуациях я склонна ждать — что обстоятельства сложатся сами, что кто-то скажет что делать, что придёт правильный момент.' },
+  { id: 'Afr1', goddess: 'Afr', text: 'Я легко загораюсь — новым человеком, проектом, идеей — и так же легко остываю, когда первое возбуждение проходит.' },
+  { id: 'A2',   goddess: 'A',   text: 'Мне проще быть одной, чем объяснять другому, почему мне нужно пространство.' },
+  { id: 'Af2',  goddess: 'Af',  text: 'Когда мне плохо, я продолжаю функционировать — анализировать, планировать, действовать — вместо того чтобы просто позволить себе почувствовать.' },
+  { id: 'G2',   goddess: 'G',   text: 'Мне легче исчезнуть в тишине, чем заявить о себе вслух.' },
+  { id: 'Ge2',  goddess: 'Ge',  text: 'Когда союзу или партнёрству что-то угрожает, я готова пожертвовать своими интересами, лишь бы сохранить связь.' },
+  { id: 'D2',   goddess: 'D',   text: 'Мне легче дать, чем получить — принимать заботу в ответ для меня труднее, чем оказывать её.' },
+  { id: 'P2',   goddess: 'P',   text: 'Я часто подстраиваюсь под других — и потом с трудом вспоминаю, чего хотела я сама.' },
+  { id: 'Afr2', goddess: 'Afr', text: 'Мне трудно оставаться в том, что потеряло новизну — в отношениях, в работе, в увлечениях.' },
+];
+
+const RESULTS = {
+  A: {
+    name: '🏹 Артемида',
+    scenario: '«Я снова выбираю свободу»',
+    desc: 'Твой повторяющийся сценарий связан с архетипом Артемиды — богини охоты, которая знает, чего хочет, и идёт к этому без оглядки. Твоя сила — в независимости и способности держать свои границы. Но есть и обратная сторона: когда близость становится настоящей, что-то внутри включает сигнал тревоги — и ты находишь способ отдалиться. Это не страх отношений. Это архетип, который умеет защищать свободу, но ещё не научился оставаться рядом без потери себя. Именно здесь — точка роста твоей Артемиды.',
+    cta: 'Хочешь разобраться с этим архетипом глубже — увидеть его силу, его тень и научиться опираться на него осознанно? Это именно то, чем мы занимаемся в курсе <strong>«Богиня внутри: практический курс по архетипам»</strong>.',
+  },
+  Af: {
+    name: '🦉 Афина',
+    scenario: '«Я снова решаю за всех»',
+    desc: 'Твой повторяющийся сценарий связан с архетипом Афины — богини мудрости и стратегии. Ты умеешь думать ясно, действовать эффективно и находить выход там, где другие теряются. Но за этой силой прячется кое-что важное: собственные чувства и потребности ты привыкла откладывать — они мешают думать чётко. В результате ты функционируешь, когда хочется просто побыть. Помогаешь другим, когда нужна помощь тебе. Афина в доспехах — мощная сила. Афина без доспехов — ещё более живая.',
+    cta: 'Хочешь разобраться с этим архетипом глубже — увидеть его силу, его тень и научиться опираться на него осознанно? Это именно то, чем мы занимаемся в курсе <strong>«Богиня внутри: практический курс по архетипам»</strong>.',
+  },
+  G: {
+    name: '🕯️ Гестия',
+    scenario: '«Я снова остаюсь невидимой»',
+    desc: 'Твой повторяющийся сценарий связан с архетипом Гестии — богини очага, чьё присутствие все чувствуют, но мало кто замечает. Ты создаёшь тепло, держишь пространство, делаешь так, чтобы всё работало — и остаёшься в тени. Это не случайность. Гестия умеет присутствовать, но не умеет заявлять о себе. Её вклад воспринимается как само собой разумеющийся — именно потому, что она сама никогда не называет его вслух. Твоя сила реальна. Вопрос в том, готова ли ты позволить себе быть видимой.',
+    cta: 'Хочешь разобраться с этим архетипом глубже — увидеть его силу, его тень и научиться опираться на него осознанно? Это именно то, чем мы занимаемся в курсе <strong>«Богиня внутри: практический курс по архетипам»</strong>.',
+  },
+  Ge: {
+    name: '👑 Гера',
+    scenario: '«Я снова держусь за то, что давно не работает»',
+    desc: 'Твой повторяющийся сценарий связан с архетипом Геры — богини союза и преданности. Ты умеешь любить глубоко и держать обязательства там, где другие давно ушли бы. Но есть и оборотная сторона: иногда ты остаёшься не потому что хочешь, а потому что уход кажется провалом. Потому что союз — это не просто отношения, это часть твоей идентичности. Гера в силе строит настоящие союзы. Гера в тени держится за них любой ценой. Разница между этими двумя состояниями — и есть главная работа этого архетипа.',
+    cta: 'Хочешь разобраться с этим архетипом глубже — увидеть его силу, его тень и научиться опираться на него осознанно? Это именно то, чем мы занимаемся в курсе <strong>«Богиня внутри: практический курс по архетипам»</strong>.',
+  },
+  D: {
+    name: '🌾 Деметра',
+    scenario: '«Я снова отдаю до дна»',
+    desc: 'Твой повторяющийся сценарий связан с архетипом Деметры — богини, которая умеет питать жизнь вокруг себя. Твоя забота настоящая, твоя щедрость — не притворство. Но ты отдаёшь так много и так привычно, что в какой-то момент обнаруживаешь: внутри ничего не осталось. А попросить в ответ — почти невозможно. Деметра, которая даёт из полноты — это сила. Деметра, которая даёт из пустоты — это истощение. Между ними — умение получать. Именно этому труднее всего учится этот архетип.',
+    cta: 'Хочешь разобраться с этим архетипом глубже — увидеть его силу, его тень и научиться опираться на него осознанно? Это именно то, чем мы занимаемся в курсе <strong>«Богиня внутри: практический курс по архетипам»</strong>.',
+  },
+  P: {
+    name: '🌙 Персефона',
+    scenario: '«Я снова жду, что кто-то решит»',
+    desc: 'Твой повторяющийся сценарий связан с архетипом Персефоны — единственной богини, у которой есть два состояния: Кора, которую несёт течение, и Владычица, которая прошла через тьму и стала хозяйкой того, что раньше пугало. Ты восприимчива, интуитивна, умеешь чувствовать то, что другие не замечают. Но в важные моменты что-то останавливает — и ты ждёшь. Разрешения, знака, чтобы кто-то сказал что делать. Путь от Коры к Владычице — это и есть психологический смысл твоего архетипа. И ты уже на нём.',
+    cta: 'Хочешь разобраться с этим архетипом глубже — увидеть его силу, его тень и научиться опираться на него осознанно? Это именно то, чем мы занимаемся в курсе <strong>«Богиня внутри: практический курс по архетипам»</strong>.',
+  },
+  Afr: {
+    name: '🌹 Афродита',
+    scenario: '«Я снова теряю интерес, когда огонь гаснет»',
+    desc: 'Твой повторяющийся сценарий связан с архетипом Афродиты — богини, которая умеет превращать обычное в живое. Ты умеешь загораться — по-настоящему, полностью. Это редкий дар. Но за ним следует знакомое: когда первый огонь гаснет, интерес уходит — и ты уже смотришь в сторону следующего. В отношениях, в работе, в увлечениях. Афродита ищет не постоянства, а интенсивности. Это её природа. Вопрос не в том, чтобы изменить её — а в том, чтобы научиться находить глубину там, где первый огонь уже прошёл.',
+    cta: 'Хочешь разобраться с этим архетипом глубже — увидеть его силу, его тень и научиться опираться на него осознанно? Это именно то, чем мы занимаемся в курсе <strong>«Богиня внутри: практический курс по архетипам»</strong>.',
+  },
+};
+
+let answers = {};
+let currentQ = 0;
+
+function startQuiz() {
+  answers = {};
+  currentQ = 0;
+  buildQuestions();
+  showScreen('quiz');
+  renderQ(0);
+}
+
+function buildQuestions() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.id = `q-block-${i}`;
+    block.innerHTML = `
+      <p class="q-number">Вопрос ${i + 1} из ${QUESTIONS.length}</p>
+      <p class="q-text">${q.text}</p>
+      <div class="scale-options">
+        ${[1,2,3,4,5].map(v => `
+          <label class="scale-opt">
+            <input type="radio" name="q${i}" value="${v}" onchange="selectAnswer(${i}, ${v})">
+            <div class="scale-circle">${v}</div>
+            <span class="scale-opt-label">${['Совсем не про меня','Скорее не про меня','Частично про меня','Скорее про меня','Полностью про меня'][v-1]}</span>
+          </label>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(block);
+  });
+}
+
+function renderQ(idx) {
+  document.querySelectorAll('.question-block').forEach(b => b.classList.remove('active'));
+  const block = document.getElementById(`q-block-${idx}`);
+  if (block) {
+    block.classList.add('active');
+    if (answers[idx] !== undefined) {
+      const radio = block.querySelector(`input[value="${answers[idx]}"]`);
+      if (radio) radio.checked = true;
+    }
+  }
+
+  const pct = Math.round((idx / QUESTIONS.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `Вопрос ${idx + 1} из ${QUESTIONS.length}`;
+
+  document.getElementById('btn-prev').disabled = idx === 0;
+  const nextBtn = document.getElementById('btn-next');
+  const isLast = idx === QUESTIONS.length - 1;
+  nextBtn.textContent = isLast ? 'Посмотреть результат →' : 'Далее →';
+  nextBtn.disabled = answers[idx] === undefined;
+}
+
+function selectAnswer(idx, val) {
+  answers[idx] = val;
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQ() {
+  if (answers[currentQ] === undefined) return;
+  if (currentQ === QUESTIONS.length - 1) {
+    showResults();
+    return;
+  }
+  currentQ++;
+  renderQ(currentQ);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function prevQ() {
+  if (currentQ === 0) return;
+  currentQ--;
+  renderQ(currentQ);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showResults() {
+  const scores = {};
+  QUESTIONS.forEach((q, i) => {
+    if (!scores[q.goddess]) scores[q.goddess] = 0;
+    if (answers[i] !== undefined) scores[q.goddess] += answers[i];
+  });
+
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const winner = sorted[0][0];
+  const result = RESULTS[winner];
+
+  document.getElementById('res-goddess').textContent = result.name;
+  document.getElementById('res-scenario').textContent = result.scenario;
+  document.getElementById('res-desc').textContent = result.desc;
+  document.getElementById('res-cta').innerHTML = result.cta;
+
+  showScreen('results');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const target = document.getElementById(id);
+  target.style.display = id === 'intro' ? 'flex' : 'block';
+  setTimeout(() => target.classList.add('active'), 10);
+}
+
+function restart() {
+  startQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+document.getElementById('intro').style.display = 'flex';
+document.getElementById('intro').classList.add('active');
+</script>
+</body>
+</html>
